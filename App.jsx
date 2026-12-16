@@ -237,7 +237,7 @@ function saveApiKey(key) {
 }
 
 // ============================================================================
-// 3. SERVIÇO GEMINI (EXCLUSIVAMENTE gemini-3.5-flash, TIMEOUT 60s)
+// 3. SERVIÇO GEMINI (EXCLUSIVAMENTE gemini-3.5-flash-lite, TIMEOUT 60s)
 // ============================================================================
 const GEMINI_MODEL = 'gemini-3.5-flash';
 const GEMINI_TIMEOUT_MS = 180000;
