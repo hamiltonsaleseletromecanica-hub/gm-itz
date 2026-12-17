@@ -237,10 +237,10 @@ function saveApiKey(key) {
 }
 
 // ============================================================================
-// 3. SERVIÇO GEMINI (EXCLUSIVAMENTE gemini-3.5-flash, TIMEOUT 180 segundos)
+// 3. SERVIÇO GEMINI (EXCLUSIVAMENTE gemini-3.5-flash, TIMEOUT 4 minutos)
 // ============================================================================
 const GEMINI_MODEL = 'gemini-3.5-flash';
-const GEMINI_TIMEOUT_MS = 180000;
+const GEMINI_TIMEOUT_MS = 280000;
 
 function parseJsonResponse(rawText) {
   if (!rawText || typeof rawText !== 'string') {
@@ -298,7 +298,7 @@ async function callGemini35Flash(payload, customKey = '') {
     return parseJsonResponse(text);
   } catch (err) {
     if (err?.name === 'AbortError') {
-      throw new Error('Tempo limite de 60 segundos excedido ao aguardar o modelo gemini-3.5-flash.');
+      throw new Error('Tempo limite de 4 minutos excedido ao aguardar o modelo gemini-3.5-flash.');
     }
     throw err;
   } finally {
@@ -513,7 +513,7 @@ async function gerar30QuestoesFsaduDificil(assunto, questoesAnteriores = [], cus
   const gerarBloco15 = async (inicio, extra = '') => {
     const prompt = `Você é examinador da banca FSADU para o concurso da Guarda Municipal de Imperatriz-MA.
 
-Elabore EXATAMENTE 15 QUESTÕES INÉDITAS (números ${inicio} a ${inicio + 14}), nível DIFÍCIL, exclusivamente sobre:
+Elabore EXATAMENTE 12 QUESTÕES INÉDITAS (números ${inicio} a ${inicio + 11}), nível DIFÍCIL, exclusivamente sobre:
 Disciplina: ${assunto.disciplina} (${assunto.parte})
 Assunto: ${assunto.titulo}
 
@@ -555,14 +555,11 @@ REGRAS:
     return Array.isArray(res?.questoes) ? res.questoes : [];
   };
 
-  if (onStep) onStep('Gerando questões 1 a 15 (Nível Difícil FSADU)...');
+  if (onStep) onStep('Gerando questões 1 a 12 (Nível Difícil FSADU)...');
   const parte1 = await gerarBloco15(1);
 
-  if (onStep) onStep('Gerando questões 16 a 30 (Nível Difícil FSADU)...');
-  const resumoParte1 = parte1.map(q => (q.enunciado || '').slice(0, 45)).join(' | ');
-  const parte2 = await gerarBloco15(16, resumoParte1);
 
-  return [...parte1, ...parte2].map((q, idx) => ({ ...q, numero: idx + 1 }));
+  return [...parte1].map((q, idx) => ({ ...q, numero: idx + 1 }));
 }
 
 // ============================================================================
@@ -1134,7 +1131,7 @@ function StudyAppContent() {
   const [fixacaoShowGabarito, setFixacaoShowGabarito] = useState({});
   const [revealAllFixacao, setRevealAllFixacao] = useState(false);
 
-  // Simulado 30 Questões FSADU - Difícil
+  // Simulado 12 questões FSADU - Difícil
   const [simuladoActive, setSimuladoActive] = useState(false);
   const [simuladoAnswers, setSimuladoAnswers] = useState({});
   const [simuladoCurrentIdx, setSimuladoCurrentIdx] = useState(0);
@@ -1427,11 +1424,11 @@ function StudyAppContent() {
     }
 
     setLoadingFsadu(true);
-    setLoadingFsaduStep('Preparando 30 questões FSADU nível difícil...');
+    setLoadingFsaduStep('Preparando 12 questões FSADU nível difícil...');
     setErrorFsadu(null);
 
     try {
-      const questoes30 = await gerar30QuestoesFsaduDificil(
+      const questoes12 = await gerar12QuestoesFsaduDificil(
         assuntoObj,
         cache.fsadu[assuntoId] || [],
         apiKey,
@@ -1440,11 +1437,11 @@ function StudyAppContent() {
 
       setCache((prev) => ({
         ...prev,
-        fsadu: { ...prev.fsadu, [assuntoId]: questoes30 }
+        fsadu: { ...prev.fsadu, [assuntoId]: questoes12 }
       }));
       startFsaduSession();
     } catch (err) {
-      setErrorFsadu(err?.message || 'Erro ao gerar 30 questões FSADU nível difícil.');
+      setErrorFsadu(err?.message || 'Erro ao gerar 12 questões FSADU nível difícil.');
     } finally {
       setLoadingFsadu(false);
       setLoadingFsaduStep('');
@@ -2298,7 +2295,7 @@ function StudyAppContent() {
                                     dm ? 'border-zinc-700 hover:border-orange-500' : 'border-zinc-300 hover:border-orange-500'
                                   }`}
                                 >
-                                  30 QUESTÕES FSADU - DIFÍCIL
+                                  12 questões FSADU - DIFÍCIL
                                 </button>
                               </div>
                             </div>
@@ -2398,7 +2395,7 @@ function StudyAppContent() {
                     }`}
                   >
                     <Trophy className="w-5 h-5" />
-                    30 QUESTÕES FSADU - DIFÍCIL
+                    12 questões FSADU - DIFÍCIL
                   </button>
                 </div>
               </div>
@@ -2412,7 +2409,7 @@ function StudyAppContent() {
                       <p className="font-extrabold text-sm">
                         {loadingTheoryStep || 'Gerando teoria e 25 questões de fixação...'}
                       </p>
-                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 180 segundos)</p>
+                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 4 minutos)</p>
                     </div>
                   )}
 
@@ -2915,23 +2912,23 @@ function StudyAppContent() {
                 </div>
               )}
 
-              {/* MODO 30 QUESTÕES FSADU - DIFÍCIL */}
+              {/* MODO 12 questões FSADU - DIFÍCIL */}
               {assuntoMode === 'fsadu' && (
                 <div className="space-y-5">
                   {loadingFsadu && (
                     <div className={`p-10 rounded-3xl border text-center space-y-3 ${cardCls}`}>
                       <RefreshCw className="w-10 h-10 text-orange-500 mx-auto animate-spin" />
                       <p className="font-extrabold text-sm">
-                        {loadingFsaduStep || 'Gerando 30 questões FSADU nível difícil...'}
+                        {loadingFsaduStep || 'Gerando 12 questões FSADU nível difícil...'}
                       </p>
-                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 180 segundos)</p>
+                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 4 minutos)</p>
                     </div>
                   )}
 
                   {errorFsadu && !loadingFsadu && (
                     <div className={`p-7 rounded-3xl border text-center space-y-4 ${cardCls}`}>
                       <AlertCircle className="w-11 h-11 text-rose-500 mx-auto" />
-                      <p className="font-extrabold text-sm">Falha ao gerar 30 questões FSADU</p>
+                      <p className="font-extrabold text-sm">Falha ao gerar 12 questões FSADU</p>
                       <p className="text-xs text-rose-500 break-words max-w-xl mx-auto">{errorFsadu}</p>
 
                       {!apiKey && (
@@ -3534,7 +3531,7 @@ function StudyAppContent() {
                     Chave GEMINI_API_KEY ({GEMINI_MODEL})
                   </h3>
                   <p className={`text-xs ${mutedCls}`}>
-                    Salva localmente no navegador para gerar aulas, 25 questões de fixação e 30 questões FSADU difícil.
+                    Salva localmente no navegador para gerar aulas, 25 questões de fixação e 12 questões FSADU difícil.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <input
