@@ -507,7 +507,7 @@ Gere EXATAMENTE 25 QUESTÕES DE FIXAÇÃO inéditas, nível MÉDIO, do conteúdo
   return Array.isArray(res?.questoesFixacao) ? res.questoesFixacao : [];
 }
 
-async function gerar30QuestoesFsaduDificil(assunto, questoesAnteriores = [], customKey = '', onStep = null) {
+async function gerar12QuestoesFsaduDificil(assunto, questoesAnteriores = [], customKey = '', onStep = null) {
   const evitar = (questoesAnteriores || []).slice(0, 8).map(q => (q.enunciado || '').slice(0, 50)).join(' | ');
 
   const gerarBloco15 = async (inicio, extra = '') => {
