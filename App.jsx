@@ -237,7 +237,7 @@ function saveApiKey(key) {
 }
 
 // ============================================================================
-// 3. SERVIÇO GEMINI (EXCLUSIVAMENTE gemini-3.5-flash-lite, TIMEOUT 60s)
+// 3. SERVIÇO GEMINI (EXCLUSIVAMENTE gemini-3.5-flash, TIMEOUT 180 segundos)
 // ============================================================================
 const GEMINI_MODEL = 'gemini-3.5-flash';
 const GEMINI_TIMEOUT_MS = 180000;
@@ -2412,7 +2412,7 @@ function StudyAppContent() {
                       <p className="font-extrabold text-sm">
                         {loadingTheoryStep || 'Gerando teoria e 25 questões de fixação...'}
                       </p>
-                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 60s)</p>
+                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 180 segundos)</p>
                     </div>
                   )}
 
@@ -2924,7 +2924,7 @@ function StudyAppContent() {
                       <p className="font-extrabold text-sm">
                         {loadingFsaduStep || 'Gerando 30 questões FSADU nível difícil...'}
                       </p>
-                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 60s)</p>
+                      <p className={`text-xs ${mutedCls}`}>Modelo: gemini-3.5-flash (limite de 180 segundos)</p>
                     </div>
                   )}
 
