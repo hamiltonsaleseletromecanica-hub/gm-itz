@@ -2403,6 +2403,35 @@ function StudyAppContent() {
               {/* MODO TEORIA + EXERCÍCIO PRÁTICO + 25 QUESTÕES MÉDIAS DE FIXAÇÃO */}
               {assuntoMode === 'teoria' && (
                 <div className="space-y-6">
+                  <div className={`p-4 rounded-3xl border flex items-center justify-between gap-3 ${cardCls}`}>
+  <div>
+    <p className={`text-[10px] font-bold uppercase tracking-wider ${mutedCls}`}>Tempo de teoria</p>
+    <p className="text-2xl font-extrabold tabular-nums">{formatSeconds(displaySeconds)}</p>
+  </div>
+  <div className="flex items-center gap-2">
+    {!timerRunning ? (
+      <button
+        onClick={() => setTimerRunning(true)}
+        className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold"
+      >
+        <Play className="w-4 h-4" /> Play
+      </button>
+    ) : (
+      <button
+        onClick={() => setTimerRunning(false)}
+        className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-700 text-white text-xs font-bold"
+      >
+        <Pause className="w-4 h-4" /> Pause
+      </button>
+    )}
+    <button
+      onClick={() => { setTimerRunning(false); setDisplaySeconds(0); }}
+      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold"
+    >
+      <Square className="w-4 h-4" /> Stop
+    </button>
+  </div>
+</div>
                   {loadingTheory && (
                     <div className={`p-10 rounded-3xl border text-center space-y-3 ${cardCls}`}>
                       <RefreshCw className="w-10 h-10 text-orange-500 mx-auto animate-spin" />
