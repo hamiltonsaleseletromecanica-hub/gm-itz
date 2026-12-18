@@ -3543,7 +3543,7 @@ function StudyAppContent() {
                 <div className="space-y-2">
                   <h3 className="font-extrabold text-sm flex items-center gap-2">
                     <Key className="w-4 h-4 text-orange-500" />
-                    Chave GEMINI_API_KEY ({GEMINI_MODEL})
+                    Chave GEMINI_API_KEY ({GEMINI_MODELS[0]})
                   </h3>
                   <p className={`text-xs ${mutedCls}`}>
                     Salva localmente no navegador para gerar aulas, 25 questões de fixação e 12 questões FSADU difícil.
