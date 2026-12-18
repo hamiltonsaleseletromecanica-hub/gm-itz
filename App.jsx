@@ -239,7 +239,11 @@ function saveApiKey(key) {
 // ============================================================================
 // 3. SERVIÇO GEMINI (EXCLUSIVAMENTE gemini-3.5-flash, TIMEOUT 4 minutos)
 // ============================================================================
-const GEMINI_MODEL = 'gemini-3.5-flash';
+const GEMINI_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+];
 const GEMINI_TIMEOUT_MS = 280000;
 
 function parseJsonResponse(rawText) {
@@ -257,13 +261,13 @@ function parseJsonResponse(rawText) {
   }
 }
 
-async function callGemini35Flash(payload, customKey = '') {
+async function callGeminiUmModelo(payload, customKey = '', modelo) {
   const apiKey = resolveApiKey(customKey);
   if (!apiKey) {
     throw new Error('Chave GEMINI_API_KEY não configurada. Informe sua chave para gerar o conteúdo.');
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
 
@@ -289,7 +293,7 @@ async function callGemini35Flash(payload, customKey = '') {
     const json = await response.json();
     const candidate = json?.candidates?.[0];
     if (!candidate) {
-      throw new Error('Nenhum candidato de resposta retornado pelo modelo gemini-3.5-flash.');
+    throw new Error(`Tempo limite de 280 segundos excedido ao aguardar o modelo ${modelo}.`);
     }
     if (candidate.finishReason === 'MAX_TOKENS') {
       throw new Error('A resposta atingiu o limite de tokens (MAX_TOKENS). Tente novamente.');
@@ -298,14 +302,25 @@ async function callGemini35Flash(payload, customKey = '') {
     return parseJsonResponse(text);
   } catch (err) {
     if (err?.name === 'AbortError') {
-      throw new Error('Tempo limite de 4 minutos excedido ao aguardar o modelo gemini-3.5-flash.');
+          throw new Error(`Tempo limite de 4 minutos e 40 segundos excedido ao aguardar o modelo ${modelo}.`);
     }
     throw err;
   } finally {
     clearTimeout(timer);
   }
 }
-
+async function callGemini35Flash(payload, customKey = '') {
+  let ultimoErro = null;
+  for (const modelo of GEMINI_MODELS) {
+    try {
+      return await callGeminiUmModelo(payload, customKey, modelo);
+    } catch (err) {
+      ultimoErro = err;
+      console.warn(`Falhou no ${modelo}, tentando o próximo...`, err);
+    }
+  }
+  throw ultimoErro;
+}
 function shuffleArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
