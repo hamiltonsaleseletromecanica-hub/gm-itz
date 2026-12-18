@@ -1839,33 +1839,18 @@ function StudyAppContent() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                const next = !timerRunning;
-                setTimerRunning(next);
-                if (!next && pendingSecondsRef.current > 0) {
-                  const flush = pendingSecondsRef.current;
-                  pendingSecondsRef.current = 0;
-                  applyTimeDelta(flush);
-                }
-                showToast(next ? 'Cronômetro iniciado' : 'Cronômetro pausado e salvo');
-              }}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition ${
-                timerRunning || (simuladoActive && !simuladoFinishedResult)
-                  ? 'bg-orange-500 border-orange-500 text-white'
-                  : dm
-                  ? 'bg-zinc-950 border-zinc-800 text-white hover:border-orange-500'
-                  : 'bg-white border-zinc-300 text-black hover:border-orange-500'
-              }`}
-            >
-              {timerRunning || (simuladoActive && !simuladoFinishedResult) ? (
-                <Pause className="w-3.5 h-3.5 fill-current" />
-              ) : (
-                <Play className="w-3.5 h-3.5 fill-current text-orange-500" />
-              )}
-              <span>{formatSeconds(displaySeconds)}</span>
-            </button>
+            
+             <div
+  className={`flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-extrabold ${
+    dm ? 'bg-zinc-950 border-zinc-800 text-orange-400' : 'bg-white border-zinc-300 text-orange-600'
+  }`}
+>
+  <span>
+    {progress.examDate
+      ? `Faltam ${Math.max(0, Math.ceil((new Date(progress.examDate + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000))} dias`
+      : 'Sem data da prova'}
+  </span>
+</div>
 
             <div
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border ${
