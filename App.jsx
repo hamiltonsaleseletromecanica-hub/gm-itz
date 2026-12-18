@@ -3608,7 +3608,21 @@ function StudyAppContent() {
                     ))}
                   </div>
                 </div>
-
+                <div className="pt-4 border-t border-inherit flex flex-col gap-3">
+  <div>
+    <h3 className="font-extrabold text-sm">Data da Prova</h3>
+    <p className={`text-xs ${mutedCls}`}>Usada pra mostrar quantos dias faltam no topo da tela.</p>
+  </div>
+  <input
+    type="date"
+    value={progress.examDate || ''}
+    onChange={(e) => {
+      setProgress((prev) => ({ ...prev, examDate: e.target.value }));
+      showToast('Data da prova salva');
+    }}
+    className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${cardCls}`}
+  />
+</div>
                 <div className="pt-4 border-t border-inherit flex items-center justify-between gap-4">
                   <div>
                     <h3 className="font-extrabold text-sm">Exportar Progresso (JSON)</h3>
