@@ -1161,7 +1161,7 @@ function StudyAppContent() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [displaySeconds, setDisplaySeconds] = useState(() => loadProgressData().totalStudySeconds || 0);
   const pendingSecondsRef = useRef(0);
-
+  const activeTheoryRef = useRef(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
 
@@ -1184,7 +1184,7 @@ function StudyAppContent() {
     }
   }, [cache]);
 
-  const applyTimeDelta = (deltaSec) => {
+  const applyTimeDelta = (deltaSec, theoryMeta = activeTheoryRef.current) => {
     if (!deltaSec || deltaSec <= 0) return;
     const today = getTodayStr();
     const yesterday = addDaysStr(-1);
@@ -1204,6 +1204,20 @@ function StudyAppContent() {
       const updated = {
         ...prev,
         totalStudySeconds: (prev.totalStudySeconds || 0) + deltaSec,
+        ...(theoryMeta ? {
+  theorySecondsByDisciplina: {
+    ...(prev.theorySecondsByDisciplina || {}),
+    [theoryMeta.disciplinaId]: ((prev.theorySecondsByDisciplina || {})[theoryMeta.disciplinaId] || 0) + deltaSec,
+  },
+  theorySecondsByAssunto: {
+    ...(prev.theorySecondsByAssunto || {}),
+    [theoryMeta.assuntoId]: ((prev.theorySecondsByAssunto || {})[theoryMeta.assuntoId] || 0) + deltaSec,
+  },
+  theoryDisciplinaNames: {
+    ...(prev.theoryDisciplinaNames || {}),
+    [theoryMeta.disciplinaId]: theoryMeta.disciplina,
+  },
+} : {}),
         streak: { count: nextStreakCount, lastDate: today },
         dailyStats: {
           ...(prev.dailyStats || {}),
@@ -2411,7 +2425,14 @@ function StudyAppContent() {
   <div className="flex items-center gap-2">
     {!timerRunning ? (
       <button
-        onClick={() => setTimerRunning(true)}
+        onClick={() => {
+  activeTheoryRef.current = {
+    disciplinaId: currentAssunto.disciplinaId,
+    disciplina: currentAssunto.disciplina,
+    assuntoId: currentAssunto.id,
+  };
+  setTimerRunning(true);
+        }}
         className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold"
       >
         <Play className="w-4 h-4" /> Play
