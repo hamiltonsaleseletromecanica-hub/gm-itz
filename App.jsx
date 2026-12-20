@@ -3471,7 +3471,36 @@ function StudyAppContent() {
           {activeTab === 'simulados' && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-xl font-extrabold">Histórico de Simulados FSADU</h2>
+                <h2 className="text-xl font-extrabold">Simulados FSADU</h2>
+              </div>
+
+              <SimuladoProva
+                apiKey={apiKey}
+                dm={dm}
+                cardCls={cardCls}
+                mutedCls={mutedCls}
+                onFinish={(r, erros) =>
+                  setProgress((prev) => ({
+                    ...prev,
+                    simuladosHistory: [
+                      {
+                        id: 'prova-' + Date.now(),
+                        assuntoId: 'prova-completa',
+                        date: getTodayStr(),
+                        durationSeconds: r.duracao,
+                        scorePercent: r.nota,
+                        correctCount: r.acertos,
+                        totalCount: r.total,
+                      },
+                      ...(prev.simuladosHistory || []),
+                    ],
+                    errorNotebook: [...erros, ...(prev.errorNotebook || [])],
+                  }))
+                }
+              />
+
+              <div>
+                <h2 className="text-base font-extrabold">Histórico</h2>
                 <p className={`text-xs ${mutedCls}`}>
                   Tentativas, notas em %, tempo gasto e melhor nota por assunto.
                 </p>
@@ -3743,6 +3772,7 @@ function StudyAppContent() {
     </div>
   );
 }
+
 
 export default function App() {
   return (
