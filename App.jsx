@@ -3274,7 +3274,7 @@ function StudyAppContent() {
                 const list = (progress.errorNotebook || []).filter(
                   (e) => erroFilterDisciplina === 'todas' || e.disciplina === erroFilterDisciplina
                 );
-                const listFsadu = list.filter((e) => { const t = JSON.stringify(e).toLowerCase(); return t.includes('fsadu') && (t.includes('dificil') || t.includes('difícil') || t.includes('media') || t.includes('média')); });
+                const listFsadu = list;
                 const grupos = {};
                 listFsadu.forEach((e) => { const dia = e.date || 'Sem data'; if (!grupos[dia]) grupos[dia] = {}; if (!grupos[dia][e.disciplina]) grupos[dia][e.disciplina] = []; grupos[dia][e.disciplina].push(e); });
                 if (list.length === 0) {
@@ -3293,7 +3293,7 @@ function StudyAppContent() {
     <strong style={{ fontSize: 17 }}>{dia}</strong>
     <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 10 }}>{Object.values(discs).flat().length} questões • {Object.keys(discs).length} disciplinas</div>
     {Object.entries(discs).map(([disc, erros]) => (
-      <details key={disc} style={{ marginBottom: 10, border: '1px solid #e5e7eb', borderRadius: 14, background: '#fff', padding: 14 }}>
+      <details key={disc} style={{ marginBottom: 10, border: dm ? '1px solid #27272a' : '1px solid #e5e7eb', borderRadius: 14, background: dm ? '#09090b' : '#fff', color: dm ? '#ffffff' : '#000000', padding: 14 }}>
         <summary style={{ cursor: 'pointer', fontSize: 15 }}><strong>{disc}:</strong> {erros.length}</summary>
         <div style={{ marginTop: 12 }}>
         {erros.map((erro) => {
