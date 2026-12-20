@@ -3885,7 +3885,7 @@ function ContaGate({ children }) {
     localStorage.setItem('sb_session', JSON.stringify(session));
     const row = await buscarDados(session);
     if (row?.progress) localStorage.setItem('gm_itz_fsadu_progress_v1', JSON.stringify(row.progress));
-    if (row?.gemini_key) { localStorage.setItem('gm_itz_fsadu_gemini_key_v1', row.gemini_key); setUser(session.user); setStage('app'); }
+    const chaveSalva = row?.gemini_key || localStorage.getItem('gm_itz_fsadu_gemini_key_v1'); if (chaveSalva) { localStorage.setItem('gm_itz_fsadu_gemini_key_v1', chaveSalva); setUser(session.user); setStage('app'); }
     else setStage('chave');
   };
 
