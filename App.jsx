@@ -3574,7 +3574,7 @@ function StudyAppContent() {
               <h2 className="text-xl font-extrabold">Configurações</h2>
 
               <div className={`p-5 rounded-3xl border space-y-5 ${cardCls}`}>
-                <div className="space-y-2">
+                <div className="space-y-2 hidden">
                   <h3 className="font-extrabold text-sm flex items-center gap-2">
                     <Key className="w-4 h-4 text-orange-500" />
                     Chave GEMINI_API_KEY ({GEMINI_MODELS[0]})
@@ -3657,7 +3657,7 @@ function StudyAppContent() {
     className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${cardCls}`}
   />
 </div>
-                <div className="pt-4 border-t border-inherit flex items-center justify-between gap-4">
+                <div className="pt-4 border-t border-inherit flex items-center justify-between gap-4 hidden">
                   <div>
                     <h3 className="font-extrabold text-sm">Exportar Progresso (JSON)</h3>
                     <p className={`text-xs ${mutedCls}`}>Salva cópia do seu progresso e caderno de erros.</p>
@@ -3683,18 +3683,18 @@ function StudyAppContent() {
 
                 <div className="pt-4 border-t border-inherit flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <h3 className="font-extrabold text-sm text-rose-500">Zerar Progresso</h3>
-                    <p className={`text-xs ${mutedCls}`}>Apaga progresso, erros, revisões e simulados.</p>
+                    <h3 className="font-extrabold text-sm text-rose-500">Sair da conta</h3>
+                    <p className={`text-xs ${mutedCls}`}>Sai da tua conta neste celular. Teu progresso fica salvo na nuvem.</p>
                   </div>
 
                   {!confirmReset ? (
                     <button
                       type="button"
-                      onClick={() => setConfirmReset(true)}
+                      onClick={() => { localStorage.removeItem('sb_session'); window.location.reload(); }}
                       className="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 font-extrabold text-xs flex items-center gap-1.5"
                     >
                       <Trash2 className="w-4 h-4" />
-                      Zerar Progresso
+                      Sair da conta
                     </button>
                   ) : (
                     <div className="flex items-center gap-2">
@@ -3931,7 +3931,7 @@ function ContaGate({ children }) {
 
   const sair = () => { localStorage.removeItem('sb_session'); window.location.reload(); };
 
-  if (stage === 'app') return (<div>{children}<button type="button" onClick={sair} className="fixed bottom-20 right-3 z-40 px-3 py-2 rounded-xl bg-zinc-800 text-white text-[11px] font-extrabold shadow-lg">Sair da conta</button></div>);
+  if (stage === 'app') return (<div>{children}</div>);
   if (stage === 'carregando') return (<div className="min-h-screen flex items-center justify-center bg-black text-white font-extrabold text-sm">Carregando tua conta...</div>);
 
   return (
