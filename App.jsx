@@ -903,7 +903,7 @@ function CompleteTrechoExercise({
 }) {
   const [draggedWord, setDraggedWord] = useState(null);
   const [dragOverIdx, setDragOverIdx] = useState(null);
-
+  const [disciplinaAberta, setDisciplinaAberta] = useState(null);
   if (!Array.isArray(items) || items.length === 0) return null;
 
   const selectedMap = savedResult?.selectedBySentence || {};
@@ -3274,7 +3274,9 @@ function StudyAppContent() {
                 const list = (progress.errorNotebook || []).filter(
                   (e) => erroFilterDisciplina === 'todas' || e.disciplina === erroFilterDisciplina
                 );
-
+                const listFsadu = list.filter((e) => { const t = JSON.stringify(e).toLowerCase(); return t.includes('fsadu') && (t.includes('dificil') || t.includes('difícil') || t.includes('media') || t.includes('média')); });
+                const grupos = {};
+                listFsadu.forEach((e) => { const dia = e.date || 'Sem data'; if (!grupos[dia]) grupos[dia] = {}; if (!grupos[dia][e.disciplina]) grupos[dia][e.disciplina] = []; grupos[dia][e.disciplina].push(e); });
                 if (list.length === 0) {
                   return (
                     <div className={`p-10 rounded-3xl border text-center space-y-2 ${cardCls}`}>
@@ -3286,7 +3288,15 @@ function StudyAppContent() {
 
                 return (
                   <div className="space-y-4">
-                    {list.map((erro) => {
+                    {Object.entries(grupos).map(([dia, discs]) => (
+  <div key={dia} style={{ marginBottom: 20 }}>
+    <strong style={{ fontSize: 17 }}>{dia}</strong>
+    <div style={{ fontSize: 13, opacity: 0.8, marginBottom: 10 }}>{Object.values(discs).flat().length} questões • {Object.keys(discs).length} disciplinas</div>
+    {Object.entries(discs).map(([disc, erros]) => (
+      <details key={disc} style={{ marginBottom: 10, border: '1px solid #e5e7eb', borderRadius: 14, background: '#fff', padding: 14 }}>
+        <summary style={{ cursor: 'pointer', fontSize: 15 }}><strong>{disc}:</strong> {erros.length}</summary>
+        <div style={{ marginTop: 12 }}>
+        {erros.map((erro) => {
                       const ass = EDITAL_ASSUNTOS.find((a) => a.id === erro.assuntoId);
                       const letras = ['A', 'B', 'C', 'D', 'E'];
                       const redo = redoErrorState[erro.id];
@@ -3404,11 +3414,14 @@ function StudyAppContent() {
                         </div>
                       );
                     })}
-                  </div>
-                );
-              })()}
-            </div>
-          )}
+                         </div>
+      </details>
+    ))}
+  </div>
+))}
+</div>
+);
+})()}
 
           {/* ================================================================
               TELA 5: REVISÕES ESPAÇADAS (1, 7, 15 E 30 DIAS)
