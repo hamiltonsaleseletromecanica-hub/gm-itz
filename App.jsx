@@ -2307,7 +2307,7 @@ function StudyAppContent() {
                           );
                         })}
                       </div>
-                    </div>
+                    </details>
                   );
                 })}
               </div>
