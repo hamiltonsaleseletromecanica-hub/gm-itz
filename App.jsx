@@ -2128,7 +2128,7 @@ function StudyAppContent() {
               <div>
                 <h2 className="text-xl font-extrabold">Edital Completo • 75 assuntos cadastrados</h2>
                 <p className={`text-xs ${mutedCls}`}>
-                  Parte Geral (13 + 17 + 12 = 42) e Conhecimentos Específicos (33) = 75 assuntos.
+                  
                 </p>
               </div>
 
@@ -2223,8 +2223,8 @@ function StudyAppContent() {
                   const discMetric = metrics.porDisciplina.find((x) => x.id === disc.id);
 
                   return (
-                    <details key={disc.id} className={`rounded-3xl border overflow-hidden ${cardCls}`}>
-                      <summary className="cursor-pointer"><div className={`p-4 sm:p-5 border-b ${dm ? 'bg-zinc-900 border-zinc-800' : 'bg-orange-50/50 border-zinc-200'}`}>
+                    <details key={disc.id} className={`group rounded-3xl border overflow-hidden ${cardCls}`}>
+                      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden"><div className={`p-4 sm:p-5 border-b ${dm ? 'bg-zinc-900 border-zinc-800' : 'bg-orange-50/50 border-zinc-200'}`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <span className="text-[10px] font-extrabold uppercase text-orange-500">
@@ -2235,7 +2235,7 @@ function StudyAppContent() {
                             </h3>
                           </div>
                           <span className="text-xs font-extrabold text-orange-500">
-                            {discMetric?.concluidos || 0}/{disc.total} concluídos ({discMetric?.pctProgresso || 0}%)
+                            {discMetric?.concluidos || 0}/{disc.total} concluídos ({discMetric?.pctProgresso || 0}%) <span className="inline-block text-base transition-transform group-open:rotate-90">▶</span>
                           </span>
                         </div>
                         <div className={`mt-2.5 w-full h-2 rounded-full overflow-hidden ${dm ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
