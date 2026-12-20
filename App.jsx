@@ -3929,7 +3929,7 @@ function ContaGate({ children }) {
     setUser(sessionRef.current.user); setStage('app'); setBusy(false);
   };
 
-  const sair = () => { localStorage.removeItem('sb_session'); window.location.reload(); };
+  const entrarGoogle = () => { window.location.href = URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(window.location.origin); };   useEffect(() => { const h = new URLSearchParams(window.location.hash.slice(1)); const at = h.get('access_token'); if (!at) return; const rt = h.get('refresh_token'); window.history.replaceState(null, '', window.location.pathname); fetch(URL + '/auth/v1/user', { headers: { ...headers(), Authorization: 'Bearer ' + at } }).then((r) => r.json()).then((user) => { if (!user || !user.id) { setErro('Não deu pra entrar com o Google. Tenta de novo.'); return; } localStorage.setItem('sb_session', JSON.stringify({ access_token: at, refresh_token: rt, user })); window.location.reload(); }).catch(() => setErro('Não deu pra entrar com o Google. Tenta de novo.')); }, []);   const sair = () => { localStorage.removeItem('sb_session'); window.location.reload(); };
 
   if (stage === 'app') return (<div>{children}</div>);
   if (stage === 'carregando') return (<div className="min-h-screen flex items-center justify-center bg-black text-white font-extrabold text-sm">Carregando tua conta...</div>);
@@ -3948,7 +3948,7 @@ function ContaGate({ children }) {
           <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha (mínimo 6 caracteres)" className="w-full px-4 py-3 rounded-2xl bg-black border border-zinc-700 text-white text-sm outline-none" />
           {erro ? <p className="text-rose-500 text-xs font-bold">{erro}</p> : null}
           <button type="button" disabled={busy} onClick={() => autenticar(false)} className="w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold text-sm">{busy ? 'Entrando...' : 'Entrar'}</button>
-          <button type="button" disabled={busy} onClick={() => autenticar(true)} className="w-full py-3.5 rounded-2xl border border-zinc-700 text-white font-extrabold text-sm">Criar conta nova</button>
+          <button type="button" disabled={busy} onClick={() => autenticar(true)} className="w-full py-3.5 rounded-2xl border border-zinc-700 text-white font-extrabold text-sm">Criar conta nova</button>           <button type="button" disabled={busy} onClick={entrarGoogle} className="w-full py-3.5 rounded-2xl bg-white text-zinc-900 font-extrabold text-sm flex items-center justify-center gap-2"><span className="text-base font-black"><span className="text-blue-500">G</span><span className="text-red-500">o</span><span className="text-yellow-500">o</span><span className="text-blue-500">g</span><span className="text-green-500">l</span><span className="text-red-500">e</span></span> Entrar com Google</button>
         </>)}
       </div>
     </div>
