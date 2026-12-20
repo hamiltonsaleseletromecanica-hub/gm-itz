@@ -3855,10 +3855,110 @@ function SimuladoProva({ apiKey, dm, cardCls, mutedCls, onFinish }) {
   </div>);
 }
 
+const SUPABASE_URL = 'https://cqvbjyqswbqfxmswvbsz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JG_XrqKaGf3sKrQdyum03w_ddWpQRiP';
+
+function ContaGate({ children }) {
+  const [user, setUser] = useState(null);
+  const [stage, setStage] = useState('carregando');
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [chave, setChave] = useState('');
+  const [erro, setErro] = useState('');
+  const [busy, setBusy] = useState(false);
+  const sessionRef = useRef(null);
+
+  const headers = (token) => ({ apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) });
+
+  const buscarDados = async (session) => {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/user_data?user_id=eq.' + session.user.id + '&select=*', { headers: headers(session.access_token) });
+    const rows = await res.json().catch(() => []);
+    return Array.isArray(rows) ? rows[0] : null;
+  };
+
+  const salvarNuvem = async (session, dados) => {
+    await fetch(SUPABASE_URL + '/rest/v1/user_data', { method: 'POST', headers: { ...headers(session.access_token), Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ user_id: session.user.id, ...dados, updated_at: new Date().toISOString() }) });
+  };
+
+  const entrarComSessao = async (session) => {
+    sessionRef.current = session;
+    localStorage.setItem('sb_session', JSON.stringify(session));
+    const row = await buscarDados(session);
+    if (row?.progress) localStorage.setItem('gm_itz_fsadu_progress_v1', JSON.stringify(row.progress));
+    if (row?.gemini_key) { localStorage.setItem('gm_itz_fsadu_gemini_key_v1', row.gemini_key); setUser(session.user); setStage('app'); }
+    else setStage('chave');
+  };
+
+  useEffect(() => {
+    const raw = localStorage.getItem('sb_session');
+    if (raw) { try { entrarComSessao(JSON.parse(raw)); return; } catch (_) {} }
+    setStage('login');
+  }, []);
+
+  useEffect(() => {
+    if (stage !== 'app') return;
+    const t = setInterval(() => {
+      const session = sessionRef.current; if (!session) return;
+      let progress = null;
+      try { progress = JSON.parse(localStorage.getItem('gm_itz_fsadu_progress_v1') || 'null'); } catch (_) {}
+      salvarNuvem(session, { progress, gemini_key: localStorage.getItem('gm_itz_fsadu_gemini_key_v1') || '' });
+    }, 10000);
+    return () => clearInterval(t);
+  }, [stage]);
+
+  const autenticar = async (criar) => {
+    setBusy(true); setErro('');
+    try {
+      const url = criar ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
+      const res = await fetch(SUPABASE_URL + url, { method: 'POST', headers: headers(), body: JSON.stringify({ email: email.trim(), password: senha }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.msg || data.message || data.error_description || 'Não deu pra entrar. Confere e-mail e senha.');
+      if (!data.access_token) throw new Error('Conta criada, mas falta confirmar o e-mail. Desliga o Confirm email no Supabase e tenta entrar.');
+      await entrarComSessao(data);
+    } catch (e) { setErro(e.message); }
+    setBusy(false);
+  };
+
+  const salvarChave = async () => {
+    if (!chave.trim()) { setErro('Cola tua chave API pra continuar.'); return; }
+    setBusy(true); setErro('');
+    localStorage.setItem('gm_itz_fsadu_gemini_key_v1', chave.trim());
+    let progress = null;
+    try { progress = JSON.parse(localStorage.getItem('gm_itz_fsadu_progress_v1') || 'null'); } catch (_) {}
+    await salvarNuvem(sessionRef.current, { progress, gemini_key: chave.trim() });
+    setUser(sessionRef.current.user); setStage('app'); setBusy(false);
+  };
+
+  const sair = () => { localStorage.removeItem('sb_session'); window.location.reload(); };
+
+  if (stage === 'app') return (<div>{children}<button type="button" onClick={sair} className="fixed bottom-20 right-3 z-40 px-3 py-2 rounded-xl bg-zinc-800 text-white text-[11px] font-extrabold shadow-lg">Sair da conta</button></div>);
+  if (stage === 'carregando') return (<div className="min-h-screen flex items-center justify-center bg-black text-white font-extrabold text-sm">Carregando tua conta...</div>);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-zinc-950 p-4">
+      <div className="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-6 space-y-4">
+        <div className="text-center"><h1 className="text-white font-extrabold text-xl">GM IMPERATRIZ</h1><p className="text-orange-500 text-xs font-extrabold">Banca FSADU</p></div>
+        {stage === 'chave' ? (<>
+          <p className="text-zinc-300 text-sm font-bold">Conta criada. Agora cola tua chave API do Gemini. É uma vez só, ela fica salva na tua conta e nunca mais aparece.</p>
+          <input type="password" value={chave} onChange={(e) => setChave(e.target.value)} placeholder="Cole sua GEMINI_API_KEY aqui" className="w-full px-4 py-3 rounded-2xl bg-black border border-zinc-700 text-white text-sm outline-none" />
+          {erro ? <p className="text-rose-500 text-xs font-bold">{erro}</p> : null}
+          <button type="button" disabled={busy} onClick={salvarChave} className="w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold text-sm">{busy ? 'Salvando...' : 'Salvar e entrar no app'}</button>
+        </>) : (<>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Seu e-mail" className="w-full px-4 py-3 rounded-2xl bg-black border border-zinc-700 text-white text-sm outline-none" />
+          <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha (mínimo 6 caracteres)" className="w-full px-4 py-3 rounded-2xl bg-black border border-zinc-700 text-white text-sm outline-none" />
+          {erro ? <p className="text-rose-500 text-xs font-bold">{erro}</p> : null}
+          <button type="button" disabled={busy} onClick={() => autenticar(false)} className="w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold text-sm">{busy ? 'Entrando...' : 'Entrar'}</button>
+          <button type="button" disabled={busy} onClick={() => autenticar(true)} className="w-full py-3.5 rounded-2xl border border-zinc-700 text-white font-extrabold text-sm">Criar conta nova</button>
+        </>)}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AppErrorBoundary>
-      <StudyAppContent />
+      <ContaGate><StudyAppContent /></ContaGate>
     </AppErrorBoundary>
   );
 }
