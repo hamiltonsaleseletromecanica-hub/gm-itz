@@ -3774,6 +3774,96 @@ function StudyAppContent() {
 }
 
 
+function SimuladoProva({ apiKey, dm, cardCls, mutedCls, onFinish }) {
+  const [stage, setStage] = useState('idle');
+  const [step, setStep] = useState('');
+  const [erro, setErro] = useState('');
+  const [questoes, setQuestoes] = useState([]);
+  const [respostas, setRespostas] = useState({});
+  const [idx, setIdx] = useState(0);
+  const [tempo, setTempo] = useState(4 * 60 * 60);
+  const [resultado, setResultado] = useState(null);
+  const finalizouRef = useRef(false);
+
+  const gerarBloco = async (disciplina, qtd) => {
+    const assuntos = shuffleArray(EDITAL_ASSUNTOS.filter((a) => a.disciplina === disciplina)).slice(0, qtd);
+    const lista = assuntos.map((a) => a.id + ' - ' + a.titulo).join('\n');
+    const prompt = 'Você é examinador da banca FSADU, concurso Guarda Municipal de Imperatriz-MA. Elabore EXATAMENTE ' + qtd + ' questões inéditas, nível DIFÍCIL, de ' + disciplina + ', uma para cada assunto abaixo, na ordem:\n' + lista + '\nRegras: estilo FSADU, situação-problema quando couber, lei seca sem inventar artigos, 5 alternativas parecidas, comentário detalhado da correta e do erro das demais. No campo assuntoId, coloque só o código do assunto, exemplo 1.1.';
+    const payload = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.6, responseSchema: { type: 'OBJECT', properties: { questoes: { type: 'ARRAY', items: { type: 'OBJECT', properties: { assuntoId: { type: 'STRING' }, textoBase: { type: 'STRING' }, enunciado: { type: 'STRING' }, alternativas: { type: 'ARRAY', items: { type: 'STRING' } }, corretaIndex: { type: 'INTEGER' }, comentarioDetalhado: { type: 'STRING' } }, required: ['assuntoId', 'enunciado', 'alternativas', 'corretaIndex', 'comentarioDetalhado'] } } }, required: ['questoes'] } } };
+    const res = await callGemini35Flash(payload, apiKey);
+    const qs = Array.isArray(res?.questoes) ? res.questoes : [];
+    return qs.map((q, i) => ({ ...q, disciplina, assuntoId: assuntos[i]?.id || q.assuntoId }));
+  };
+
+  const criar = async () => {
+    setStage('loading'); setErro(''); finalizouRef.current = false;
+    try {
+      const plano = [['Língua Portuguesa', 10], ['Língua Portuguesa', 10], ['Raciocínio Lógico', 10], ['Noções de Informática', 10], ['Guarda Municipal', 10], ['Guarda Municipal', 10], ['Guarda Municipal', 10]];
+      let todas = [];
+      for (let i = 0; i < plano.length; i++) {
+        setStep('Gerando ' + plano[i][0] + '... ' + todas.length + ' de 70 questões prontas');
+        const bloco = await gerarBloco(plano[i][0], plano[i][1]);
+        if (bloco.length === 0) throw new Error('A IA não retornou questões de ' + plano[i][0] + '. Tenta de novo.');
+        todas = [...todas, ...bloco];
+      }
+      setQuestoes(todas.slice(0, 70)); setRespostas({}); setIdx(0); setTempo(4 * 60 * 60); setResultado(null); setStage('prova');
+    } catch (e) { setErro(e?.message || 'Erro ao gerar o simulado.'); setStage('idle'); }
+  };
+
+  const finalizar = () => {
+    if (finalizouRef.current || questoes.length === 0) return;
+    finalizouRef.current = true;
+    let acertos = 0; const porDisc = {}; const erros = [];
+    questoes.forEach((q, i) => {
+      if (!porDisc[q.disciplina]) porDisc[q.disciplina] = { acertos: 0, total: 0 };
+      porDisc[q.disciplina].total++;
+      if (respostas[i] === q.corretaIndex) { acertos++; porDisc[q.disciplina].acertos++; }
+      else erros.push({ id: 'err-fsadu-prova-' + q.assuntoId + '-' + i + '-' + Date.now(), assuntoId: q.assuntoId, disciplina: q.disciplina, textoBase: q.textoBase || '', enunciado: q.enunciado, alternativas: q.alternativas || [], userAnswer: respostas[i] !== undefined ? respostas[i] : -1, correctAnswer: q.corretaIndex, explanation: q.comentarioDetalhado || '', reviewed: false, date: getTodayStr() });
+    });
+    const nota = Math.round((acertos / questoes.length) * 100);
+    setResultado({ acertos, total: questoes.length, nota, porDisc });
+    setStage('resultado');
+    if (onFinish) onFinish({ nota, acertos, total: questoes.length, duracao: 4 * 60 * 60 - tempo }, erros);
+  };
+
+  useEffect(() => {
+    if (stage !== 'prova') return;
+    if (tempo <= 0) { finalizar(); return; }
+    const t = setInterval(() => setTempo((s) => s - 1), 1000);
+    return () => clearInterval(t);
+  }, [stage, tempo]);
+
+  if (stage === 'loading') return (<div className={'p-6 rounded-3xl border text-center space-y-3 ' + cardCls}><RefreshCw className="w-10 h-10 text-orange-500 mx-auto animate-spin" /><p className="font-extrabold text-sm">Criando teu simulado estilo prova...</p><p className={'text-xs ' + mutedCls}>{step}</p><p className={'text-xs ' + mutedCls}>São 7 blocos, demora alguns minutos. Não fecha o app.</p></div>);
+
+  if (stage === 'prova') {
+    const q = questoes[idx]; const respondidas = Object.keys(respostas).length;
+    return (<div className={'p-5 rounded-3xl border space-y-4 ' + cardCls}>
+      <div className="flex flex-wrap items-center justify-between gap-2"><span className="px-3 py-1.5 rounded-xl bg-orange-500 text-white text-xs font-extrabold">Questão {idx + 1} de {questoes.length}</span><span className="px-3 py-1.5 rounded-xl bg-zinc-800 text-white text-xs font-extrabold">Tempo restante: {formatSeconds(tempo)}</span><span className={'text-xs font-bold ' + mutedCls}>{respondidas} respondidas</span></div>
+      <p className="text-[11px] font-extrabold text-orange-500 uppercase">{q.disciplina}</p>
+      {q.textoBase ? <p className={'text-sm whitespace-pre-wrap ' + mutedCls}>{q.textoBase}</p> : null}
+      <p className="font-bold text-sm whitespace-pre-wrap">{q.enunciado}</p>
+      <div className="space-y-2">{(q.alternativas || []).map((alt, i) => (<button key={i} type="button" onClick={() => setRespostas((p) => ({ ...p, [idx]: i }))} className={'w-full text-left p-3.5 rounded-2xl border text-sm font-bold ' + (respostas[idx] === i ? 'bg-orange-500 text-white border-orange-500' : cardCls)}>{'ABCDE'[i]}) {alt}</button>))}</div>
+      <div className="flex items-center justify-between gap-2"><button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className={'px-4 py-2.5 rounded-xl border text-xs font-extrabold ' + cardCls}>Anterior</button>{idx < questoes.length - 1 ? <button type="button" onClick={() => setIdx(idx + 1)} className="px-4 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-extrabold">Próxima</button> : <button type="button" onClick={finalizar} className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Entregar prova</button>}</div>
+      <div><p className={'text-[11px] font-extrabold uppercase mb-2 ' + mutedCls}>Cartão de respostas</p><div className="flex flex-wrap gap-1.5">{questoes.map((_, i) => (<button key={i} type="button" onClick={() => setIdx(i)} className={'w-9 h-9 rounded-lg text-xs font-extrabold border ' + (i === idx ? 'bg-orange-500 text-white border-orange-500' : respostas[i] !== undefined ? 'bg-emerald-500/20 text-emerald-500 border-emerald-500' : cardCls)}>{i + 1}</button>))}</div></div>
+      <button type="button" onClick={finalizar} className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">Finalizar e entregar ({respondidas}/{questoes.length} respondidas)</button>
+    </div>);
+  }
+
+  if (stage === 'resultado' && resultado) return (<div className="space-y-4">
+    <div className="p-6 rounded-3xl bg-orange-500 text-white"><p className="text-xs font-extrabold uppercase text-orange-100">Simulado estilo prova finalizado</p><h3 className="text-3xl font-extrabold mt-1">Nota: {resultado.nota}%</h3><p className="text-sm font-bold">{resultado.acertos} de {resultado.total} acertos. Os erros já foram pro Caderno de Erros.</p></div>
+    <div className={'p-5 rounded-3xl border space-y-2 ' + cardCls}>{Object.entries(resultado.porDisc).map(([d, v]) => (<div key={d} className="flex items-center justify-between text-sm font-bold"><span>{d}</span><span className="text-orange-500">{v.acertos}/{v.total}</span></div>))}</div>
+    {questoes.map((q, i) => (<div key={i} className={'p-5 rounded-3xl border space-y-2 ' + cardCls}><p className="text-[11px] font-extrabold text-orange-500 uppercase">{i + 1}. {q.disciplina} {respostas[i] === q.corretaIndex ? '✓ acertou' : '✗ errou'}</p><p className="font-bold text-sm whitespace-pre-wrap">{q.enunciado}</p><p className="text-xs font-bold">Tua resposta: {respostas[i] !== undefined ? 'ABCDE'[respostas[i]] : 'em branco'} • Gabarito: {'ABCDE'[q.corretaIndex]}</p><p className={'text-xs whitespace-pre-wrap ' + mutedCls}>{q.comentarioDetalhado}</p></div>))}
+    <button type="button" onClick={() => setStage('idle')} className="w-full py-3 rounded-2xl bg-orange-500 text-white text-sm font-extrabold">Criar outro simulado</button>
+  </div>);
+
+  return (<div className={'p-6 rounded-3xl border space-y-3 ' + cardCls}>
+    <h3 className="font-extrabold text-base">Simulado estilo prova FSADU</h3>
+    <p className={'text-xs ' + mutedCls}>70 questões difíceis em 4 horas, sem gabarito durante a prova. Português 20, Raciocínio Lógico 10, Informática 10 e Guarda Municipal 30. Os erros vão pro Caderno de Erros pra refazer.</p>
+    {erro ? <p className="text-xs font-bold text-rose-500">{erro}</p> : null}
+    <button type="button" onClick={criar} className="w-full py-3.5 rounded-2xl bg-orange-500 text-white text-sm font-extrabold">Criar simulado de 70 questões</button>
+  </div>);
+}
+
 export default function App() {
   return (
     <AppErrorBoundary>
