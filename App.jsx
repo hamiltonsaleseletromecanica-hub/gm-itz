@@ -2223,8 +2223,8 @@ function StudyAppContent() {
                   const discMetric = metrics.porDisciplina.find((x) => x.id === disc.id);
 
                   return (
-                    <div key={disc.id} className={`rounded-3xl border overflow-hidden ${cardCls}`}>
-                      <div className={`p-4 sm:p-5 border-b ${dm ? 'bg-zinc-900 border-zinc-800' : 'bg-orange-50/50 border-zinc-200'}`}>
+                    <details key={disc.id} className={`rounded-3xl border overflow-hidden ${cardCls}`}>
+                      <summary className="cursor-pointer"><div className={`p-4 sm:p-5 border-b ${dm ? 'bg-zinc-900 border-zinc-800' : 'bg-orange-50/50 border-zinc-200'}`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <span className="text-[10px] font-extrabold uppercase text-orange-500">
@@ -2246,7 +2246,7 @@ function StudyAppContent() {
                         </div>
                       </div>
 
-                      <div className="divide-y divide-inherit">
+                      </summary><div className="divide-y divide-inherit">
                         {itens.map((assunto) => {
                           const st = progress.topicStatus[assunto.id] || 'nao_iniciado';
                           const statusLabel = {
