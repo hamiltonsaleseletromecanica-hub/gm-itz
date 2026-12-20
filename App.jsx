@@ -3422,6 +3422,8 @@ function StudyAppContent() {
 </div>
 );
 })()}
+              </div>
+)}
 
           {/* ================================================================
               TELA 5: REVISÕES ESPAÇADAS (1, 7, 15 E 30 DIAS)
