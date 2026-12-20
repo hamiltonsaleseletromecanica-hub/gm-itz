@@ -1959,16 +1959,7 @@ function StudyAppContent() {
                   </p>
                 </div>
 
-                <div className={`p-4 rounded-2xl border ${cardCls}`}>
-                  <div className="flex items-center justify-between">
-                    <span className={`text-xs font-bold ${mutedCls}`}>Tempo de Estudo</span>
-                    <Clock className="w-4 h-4 text-orange-500" />
-                  </div>
-                  <p className="text-2xl font-extrabold mt-2">{formatSeconds(displaySeconds)}</p>
-                  <p className={`text-xs mt-1 ${mutedCls}`}>
-                    {timerRunning ? 'Rodando (salva a cada 30s)' : 'Pausado'}
-                  </p>
-                </div>
+                
 
                 <div className={`p-4 rounded-2xl border ${cardCls}`}>
                   <div className="flex items-center justify-between">
