@@ -3690,7 +3690,7 @@ function StudyAppContent() {
                   {!confirmReset ? (
                     <button
                       type="button"
-                      onClick={() => { localStorage.removeItem('sb_session'); window.location.reload(); }}
+                      onClick={() => { localStorage.removeItem('sb_session'); localStorage.removeItem('gm_itz_fsadu_progress_v1'); localStorage.removeItem('gm_itz_fsadu_cache_v1'); localStorage.removeItem('gm_itz_fsadu_gemini_key_v1'); window.location.reload(); }}
                       className="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 font-extrabold text-xs flex items-center gap-1.5"
                     >
                       <Trash2 className="w-4 h-4" />
