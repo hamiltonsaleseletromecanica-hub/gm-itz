@@ -3637,7 +3637,7 @@ function StudyAppContent() {
                             : cardCls
                         }`}
                       >
-                        {g}q
+                        {g}
                       </button>
                     ))}
                   </div>
