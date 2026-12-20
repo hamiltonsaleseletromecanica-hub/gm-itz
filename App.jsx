@@ -3855,7 +3855,7 @@ function SimuladoProva({ apiKey, dm, cardCls, mutedCls, onFinish }) {
   </div>);
 }
 
-const SUPABASE_URL = 'https://cqvbjyqswbqfxmswvbsz.supabase.co';
+const SUPABASE_URL = 'https://chukstkwmbalpyszaedw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_JG_XrqKaGf3sKrQdyum03w_ddWpQRiP';
 
 function ContaGate({ children }) {
