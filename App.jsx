@@ -2051,7 +2051,7 @@ function StudyAppContent() {
                             <span className={mutedCls}>({disc.concluidos}/{disc.total})</span>
                           </span>
                           <span className="text-orange-500">
-                            {disc.pctProgresso}% edital • {disc.pctAcerto}% acertos ({disc.questoesFeitas}q)
+                            {disc.pctProgresso}% edital • {disc.pctAcerto}% acertos ({disc.questoesFeitas}q) • {formatSeconds(progress.theorySecondsByDisciplina?.[disc.id] || 0)} estudadas
                           </span>
                         </div>
                         <div className={`w-full h-3 rounded-full overflow-hidden ${dm ? 'bg-zinc-800' : 'bg-zinc-200'}`}>
