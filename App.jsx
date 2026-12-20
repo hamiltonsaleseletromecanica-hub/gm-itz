@@ -3891,7 +3891,7 @@ function ContaGate({ children }) {
 
   useEffect(() => {
     const raw = localStorage.getItem('sb_session');
-    if (raw) { try { entrarComSessao(JSON.parse(raw)); return; } catch (_) {} }
+    if (raw) { try { const s = JSON.parse(raw); fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: headers(), body: JSON.stringify({ refresh_token: s.refresh_token }) }).then((r) => r.json()).then((d) => entrarComSessao(d.access_token ? d : s)).catch(() => entrarComSessao(s)); return; } catch (_) {} }
     setStage('login');
   }, []);
 
