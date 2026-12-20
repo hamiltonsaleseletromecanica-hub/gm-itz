@@ -3274,7 +3274,7 @@ function StudyAppContent() {
                 const list = (progress.errorNotebook || []).filter(
                   (e) => erroFilterDisciplina === 'todas' || e.disciplina === erroFilterDisciplina
                 );
-                const listFsadu = list;
+                const listFsadu = list.filter((e) => String(e.id || '').startsWith('err-fsadu-'));
                 const grupos = {};
                 listFsadu.forEach((e) => { const dia = e.date || 'Sem data'; if (!grupos[dia]) grupos[dia] = {}; if (!grupos[dia][e.disciplina]) grupos[dia][e.disciplina] = []; grupos[dia][e.disciplina].push(e); });
                 if (list.length === 0) {
